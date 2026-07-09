@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>portfolio.dev — สวิส บุตรรักษ์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0a0d13;
+    --bg-panel:#10141c;
+    --bg-sidebar:#0c0f16;
+    --bg-elevated:#161b24;
+    --line:#1e2530;
+    --line-soft:#171c25;
+    --text-main:#c9d3e0;
+    --text-dim:#5b6577;
+    --text-faint:#3a4150;
+    --blue:#5aa9ff;
+    --green:#7ee7a8;
+    --amber:#e8b95a;
+    --pink:#f27ab5;
+    --purple:#b592f0;
+    --mono:'JetBrains Mono', monospace;
+    --thai:'Noto Sans Thai', 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-void);
+    color:var(--text-main);
+    font-family:var(--thai);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--blue); color:var(--bg-void); }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:48px 48px;
+    opacity:.35;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  .titlebar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; gap:14px;
+    height:44px; padding:0 16px;
+    background:var(--bg-sidebar);
+    border-bottom:1px solid var(--line);
+  }
+  .dots{display:flex; gap:7px;}
+  .dots span{width:11px; height:11px; border-radius:50%; display:block;}
+  .dots span:nth-child(1){background:#ff5f56;}
+  .dots span:nth-child(2){background:#ffbd2e;}
+  .dots span:nth-child(3){background:#27c93f;}
+  .titlebar-name{
+    font-family:var(--mono); font-size:12.5px; color:var(--text-dim);
+    letter-spacing:.02em;
+  }
+  .titlebar-name b{color:var(--text-main); font-weight:600;}
+
+  .tabbar{
+    position:sticky; top:44px; z-index:49;
+    display:flex; overflow-x:auto;
+    background:var(--bg-panel);
+    border-bottom:1px solid var(--line);
+    scrollbar-width:none;
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    font-family:var(--mono); font-size:13px;
+    padding:11px 20px; white-space:nowrap;
+    color:var(--text-dim);
+    border-right:1px solid var(--line);
+    border-bottom:2px solid transparent;
+    display:flex; align-items:center; gap:8px;
+    transition:color .15s ease, background .15s ease, border-color .15s ease;
+    background:transparent;
+  }
+  .tab .dot{width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.5;}
+  .tab:hover{ color:var(--text-main); background:var(--bg-elevated); }
+  .tab.active{
+    color:var(--blue);
+    border-bottom-color:var(--blue);
+    background:var(--bg-void);
+  }
+
+  .frame{ position:relative; z-index:1; display:flex; max-width:1180px; margin:0 auto; }
+  .gutter{
+    width:56px; flex-shrink:0;
+    padding-top:64px;
+    font-family:var(--mono); font-size:12px; color:var(--text-faint);
+    text-align:right;
+    user-select:none;
+  }
+  .gutter div{ height:var(--lh,28px); line-height:var(--lh,28px); padding-right:16px; }
+  .content{ flex:1; min-width:0; padding:64px 28px 40px 20px; border-left:1px solid var(--line); }
+
+  section{ padding:70px 0; border-bottom:1px dashed var(--line); }
+  section:last-of-type{ border-bottom:none; }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; color:var(--purple);
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:'//'; color:var(--text-faint); }
+
+  h1,h2,h3{ font-weight:800; letter-spacing:-0.01em; }
+
+  .hero{ padding-top:20px; }
+  .hero-kicker{
+    font-family:var(--mono); font-size:13px; color:var(--green);
+    margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .pulse{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(126,231,168,.6); animation:pulse 2s infinite;}
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(126,231,168,.5);} 70%{box-shadow:0 0 0 8px rgba(126,231,168,0);} 100%{box-shadow:0 0 0 0 rgba(126,231,168,0);} }
+
+  .hero h1{
+    font-size:clamp(34px, 6vw, 64px);
+    line-height:1.15;
+    color:#fff;
+  }
+  .hero h1 .accent{ color:var(--blue); }
+  .type-wrap{
+    font-family:var(--mono); font-size:clamp(15px, 2.2vw, 20px);
+    color:var(--text-dim); margin-top:22px; min-height:32px;
+  }
+  .type-wrap .kw{color:var(--pink);}
+  .type-wrap .fn{color:var(--amber);}
+  .type-wrap .str{color:var(--green);}
+  .caret{ display:inline-block; width:9px; height:1.1em; background:var(--blue); vertical-align:-2px; animation:blink 1s step-end infinite; margin-left:2px;}
+  @keyframes blink{ 50%{opacity:0;} }
+
+  .hero-desc{ max-width:560px; margin-top:26px; color:var(--text-main); font-size:16px; }
+  .hero-cta{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13.5px; padding:12px 22px;
+    border-radius:6px; border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .15s ease;
+  }
+  .btn-solid{ background:var(--blue); color:#04101f; border-color:var(--blue); font-weight:700;}
+  .btn-solid:hover{ background:#7ab8ff; }
+  .btn-ghost{ color:var(--text-main); }
+  .btn-ghost:hover{ border-color:var(--blue); color:var(--blue); }
+
+  /* ---------- about (photo: simple, always visible) ---------- */
+  .about-grid{ display:grid; grid-template-columns:200px 1fr; gap:48px; align-items:start; }
+  .photo-slot{
+    width:200px; height:200px; border-radius:14px;
+    background:var(--bg-panel); border:1px solid var(--line);
+    overflow:hidden; flex-shrink:0;
+  }
+  .photo-slot img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  .about-text p{ color:var(--text-main); margin-bottom:14px; max-width:600px; }
+  .about-text strong{ color:#fff; }
+
+  .meta-list{ margin-top:22px; display:flex; flex-direction:column; gap:8px; }
+  .meta-list div{ font-family:var(--mono); font-size:13px; color:var(--text-dim); display:flex; gap:10px;}
+  .meta-list span{ color:var(--amber); min-width:100px; display:inline-block;}
+
+  /* ---------- education / experience timeline ---------- */
+  .timeline{ margin-top:10px; display:flex; flex-direction:column; gap:0; }
+  .tl-item{ position:relative; padding:0 0 26px 26px; border-left:1px solid var(--line); }
+  .tl-item:last-child{ border-left:1px solid transparent; padding-bottom:0; }
+  .tl-item::before{
+    content:''; position:absolute; left:-5px; top:4px;
+    width:9px; height:9px; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 0 3px rgba(90,169,255,.15);
+  }
+  .tl-year{ font-family:var(--mono); font-size:11.5px; color:var(--amber); }
+  .tl-title{ font-size:15.5px; font-weight:700; color:#fff; margin-top:2px; }
+  .tl-sub{ font-size:13.5px; color:var(--text-dim); margin-top:2px; }
+
+  /* ---------- skills ---------- */
+  .skills-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:14px; margin-top:8px;}
+  .skill-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    padding:16px 18px;
+  }
+  .skill-top{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:12.5px; margin-bottom:10px; }
+  .skill-top .name{ color:var(--text-main); font-weight:600; }
+  .skill-top .pct{ color:var(--text-dim); }
+  .bar{ height:6px; background:var(--bg-elevated); border-radius:4px; overflow:hidden; }
+  .bar i{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, var(--blue), var(--purple)); width:0; transition:width 1.1s cubic-bezier(.2,.8,.2,1); }
+
+  .stack-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+  .tag{
+    font-family:var(--mono); font-size:12px; padding:6px 12px;
+    border:1px solid var(--line); border-radius:20px; color:var(--text-dim);
+    background:var(--bg-panel);
+  }
+
+  /* ---------- projects ---------- */
+  .projects-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:20px; margin-top:10px; }
+  .project-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:12px;
+    padding:22px; display:flex; flex-direction:column; gap:12px;
+    transition:border-color .18s ease, transform .18s ease;
+  }
+  .project-card:hover{ border-color:var(--blue); transform:translateY(-3px); }
+  .project-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .project-title{ font-size:17px; font-weight:700; color:#fff; }
+  .project-status{ font-family:var(--mono); font-size:10.5px; padding:3px 8px; border-radius:4px; }
+  .status-live{ color:var(--green); background:rgba(126,231,168,.1); border:1px solid rgba(126,231,168,.3); }
+  .status-wip{ color:var(--amber); background:rgba(232,185,90,.1); border:1px solid rgba(232,185,90,.3); }
+  .project-desc{ color:var(--text-dim); font-size:14px; flex:1; }
+  .project-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .project-tags span{ font-family:var(--mono); font-size:10.5px; color:var(--blue); background:rgba(90,169,255,.08); padding:3px 8px; border-radius:4px;}
+  .project-link{ font-family:var(--mono); font-size:12.5px; color:var(--text-main); display:inline-flex; align-items:center; gap:6px; margin-top:4px;}
+  .project-link:hover{ color:var(--blue); }
+
+  /* ---------- contact ---------- */
+  .contact-box{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:12px;
+    padding:32px; margin-top:12px;
+  }
+  .contact-line{ font-family:var(--mono); font-size:14px; color:var(--text-dim); margin-bottom:6px; }
+  .contact-line .kw{ color:var(--pink); }
+  .contact-line .str{ color:var(--green); }
+  .contact-links{ display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  .contact-links a{
+    font-family:var(--mono); font-size:13px; padding:10px 16px;
+    border:1px solid var(--line); border-radius:8px; color:var(--text-main);
+    display:flex; align-items:center; gap:8px;
+  }
+  .contact-links a:hover{ border-color:var(--blue); color:var(--blue); }
+
+  footer{
+    text-align:center; padding:30px 20px 50px;
+    font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
+  }
+
+  @media (max-width:820px){
+    .gutter{ display:none; }
+    .content{ border-left:none; padding:44px 20px 20px; }
+    .about-grid{ grid-template-columns:1fr; }
+    .photo-slot{ width:150px; height:150px; }
+  }
+  @media (max-width:520px){
+    .titlebar-name{ display:none; }
+    .tab{ padding:10px 14px; font-size:12px; }
+  }
+
+  [data-reveal]{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  [data-reveal].in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    [data-reveal]{ opacity:1; transform:none; }
+  }
+
+  :focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="titlebar">
+  <div class="dots"><span></span><span></span><span></span></div>
+  <div class="titlebar-name"><b>สวิส บุตรรักษ์</b> — portfolio.tsx</div>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <a class="tab active" data-target="hero"><span class="dot"></span>hero.tsx</a>
+  <a class="tab" data-target="about"><span class="dot"></span>about.md</a>
+  <a class="tab" data-target="skills"><span class="dot"></span>skills.json</a>
+  <a class="tab" data-target="projects"><span class="dot"></span>projects/</a>
+  <a class="tab" data-target="contact"><span class="dot"></span>contact.sh</a>
+</nav>
+
+<div class="frame">
+  <div class="gutter" id="gutter"></div>
+
+  <div class="content">
+
+    <section id="hero" class="hero" data-reveal>
+      <div class="hero-kicker"><span class="pulse"></span>สถานะ: เปิดรับงาน / OPEN TO WORK</div>
+      <h1>สวัสดีครับ ผมชื่อ<br><span class="accent">สวิส บุตรรักษ์</span></h1>
+      <div class="type-wrap"><span id="typedText"></span><span class="caret"></span></div>
+      <p class="hero-desc">
+        นักศึกษาสาขาเทคโนโลยีสารสนเทศ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตสุราษฎร์ธานี
+        ที่หลงใหลในการพัฒนาเว็บแอปพลิเคชัน มีประสบการณ์ตรงจากการฝึกงานในตำแหน่ง Software Developer
+        ถนัดทั้งฝั่ง Frontend และ Backend พร้อมเรียนรู้สิ่งใหม่อยู่เสมอ
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-solid">ดูผลงาน →</a>
+        <a href="#contact" class="btn btn-ghost">ติดต่อผม</a>
+      </div>
+    </section>
+
+    <section id="about" data-reveal>
+      <div class="eyebrow">about.md</div>
+      <div class="about-grid">
+        <div class="photo-slot" id="photoSlot">
+          <img src="profile.jpg" alt="รูปโปรไฟล์ สวิส บุตรรักษ์">
+        </div>
+        <div class="about-text">
+          <h2 style="color:#fff; font-size:24px; margin-bottom:14px;">เกี่ยวกับผม</h2>
+          <p>ผมชื่อ สวิส บุตรรักษ์ ปัจจุบันกำลังศึกษาชั้นปริญญาตรี สาขาเทคโนโลยีสารสนเทศ
+             มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตสุราษฎร์ธานี มีความสนใจด้านการพัฒนาเว็บไซต์และแอปพลิเคชัน
+             มาตั้งแต่ช่วงมัธยมปลาย สายศิลป์-คณิต และต่อยอดความรู้มาเรื่อย ๆ จนถึงระดับมหาวิทยาลัย</p>
+          <p>ผมมีประสบการณ์ตรงจากการฝึกงานในตำแหน่ง Software Developer ที่บริษัท แมงโก้ คอนซัลแตนท์ จำกัด
+             ได้ลงมือทำงานจริงร่วมกับทีม รวมถึงเคยพัฒนาโปรเจกต์ส่วนตัวอย่างเว็บไซต์จองที่พัก Pool Villa
+             ด้วย HTML, Tailwind CSS, JavaScript, PHP และ MySQL แบบครบวงจร ตั้งแต่หน้าบ้านจนถึงระบบจัดการข้อมูลหลังบ้าน</p>
+          <p>นอกเวลาเรียนชอบเข้าร่วมกิจกรรมและโครงการพัฒนาตัวเองของมหาวิทยาลัยอยู่เสมอ
+             เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการลงมือทำจริง</p>
+          <div class="meta-list">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" data-reveal>
+      <div class="eyebrow">education.log</div>
+      <h2 style="color:#fff; font-size:24px; margin-bottom:22px;">การศึกษา &amp; ประสบการณ์</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">2026</div>
+          <div class="tl-title">ฝึกงานตำแหน่ง Software Developer</div>
+          <div class="tl-sub">บริษัท แมงโก้ คอนซัลแตนท์ จำกัด</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">กำลังศึกษาอยู่</div>
+          <div class="tl-title">ปริญญาตรี สาขาเทคโนโลยีสารสนเทศ</div>
+          <div class="tl-sub">มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตสุราษฎร์ธานี</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2024</div>
+          <div class="tl-title">งานพาร์ทไทม์</div>
+          <div class="tl-sub">Seven Eleven (CP ALL)</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2022</div>
+          <div class="tl-title">งานพาร์ทไทม์</div>
+          <div class="tl-sub">บริษัท Napasorn Fishery</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">มัธยมปลาย</div>
+          <div class="tl-title">สายศิลป์-คณิต</div>
+          <div class="tl-sub">โรงเรียนส่งเสริมศาสนาวิทยามูลนิธิ</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" data-reveal>
+      <div class="eyebrow">skills.json</div>
+      <h2 style="color:#fff; font-size:24px; margin-bottom:22px;">ทักษะและเครื่องมือ</h2>
+      <div class="skills-grid" id="skillsGrid">
+        <div class="skill-card"><div class="skill-top"><span class="name">HTML / CSS</span><span class="pct">90%</span></div><div class="bar"><i style="width:90%"></i></div></div>
+        <div class="skill-card"><div class="skill-top"><span class="name">JavaScript / TypeScript</span><span class="pct">80%</span></div><div class="bar"><i style="width:80%"></i></div></div>
+        <div class="skill-card"><div class="skill-top"><span class="name">Vue.js</span><span class="pct">70%</span></div><div class="bar"><i style="width:70%"></i></div></div>
+        <div class="skill-card"><div class="skill-top"><span class="name">PHP</span><span class="pct">75%</span></div><div class="bar"><i style="width:75%"></i></div></div>
+        <div class="skill-card"><div class="skill-top"><span class="name">MySQL</span><span class="pct">75%</span></div><div class="bar"><i style="width:75%"></i></div></div>
+        <div class="skill-card"><div class="skill-top"><span class="name">Firebase / MongoDB</span><span class="pct">65%</span></div><div class="bar"><i style="width:65%"></i></div></div>
+      </div>
+      <div class="stack-tags">
+        <span class="tag">Visual Studio Code</span><span class="tag">Git</span>
+        <span class="tag">Android Studio</span><span class="tag">Canva</span>
+        <span class="tag">Microsoft Word</span><span class="tag">Tailwind CSS</span>
+      </div>
+    </section>
+
+    <section id="projects" data-reveal>
+      <div class="eyebrow">projects/</div>
+      <h2 style="color:#fff; font-size:24px; margin-bottom:22px;">ผลงานที่ผ่านมา</h2>
+      <div class="projects-grid">
+        <div class="project-card">
+          <div class="project-head"><span class="project-title">เว็บไซต์จอง Pool Villa</span><span class="project-status status-live">LIVE</span></div>
+          <p class="project-desc">เว็บไซต์สำหรับจองที่พักพูลวิลล่า พร้อมระบบจัดการข้อมูลหลังบ้านแบบครบวงจร ตั้งแต่หน้าบ้านจนถึงฐานข้อมูล</p>
+          <div class="project-tags"><span>HTML</span><span>Tailwind CSS</span><span>JavaScript</span><span>PHP</span><span>MySQL</span></div>
+          <a href="#" class="project-link">ดูโปรเจกต์ →</a>
+        </div>
+        <div class="project-card">
+          <div class="project-head"><span class="project-title">อบรมการใช้สื่อโซเชียล</span><span class="project-status status-live">โครงการ</span></div>
+          <p class="project-desc">จัดกิจกรรมอบรมการใช้สื่อโซเชียลให้กับน้องนักเรียนโรงเรียน ม.อ.วิทยานุสรณ์ สุราษฎร์ธานี</p>
+          <div class="project-tags"><span>Canva</span><span>Content Creation</span></div>
+          <a href="#" class="project-link">ดูรายละเอียด →</a>
+        </div>
+        <div class="project-card">
+          <div class="project-head"><span class="project-title">How to Be Influencer &amp; Content Creator</span><span class="project-status status-wip">โครงการ</span></div>
+          <p class="project-desc">เข้าร่วมโครงการอบรมด้านการสร้างคอนเทนต์และการเป็นผู้มีอิทธิพลบนโซเชียลมีเดีย</p>
+          <div class="project-tags"><span>Social Media</span><span>Content</span></div>
+          <a href="#" class="project-link">ดูรายละเอียด →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" data-reveal>
+      <div class="eyebrow">contact.sh</div>
+      <h2 style="color:#fff; font-size:24px; margin-bottom:10px;">มาคุยงานกัน</h2>
+      <p style="color:var(--text-dim); max-width:520px;">สนใจร่วมงาน มีโปรเจกต์ที่อยากปรึกษา หรืออยากทักทาย ติดต่อได้ทุกช่องทางด้านล่างเลยครับ</p>
+      <div class="contact-box">
+        <div class="contact-line"><span class="kw">const</span> name = <span class="str">"สวิส บุตรรักษ์"</span>;</div>
+        <div class="contact-line"><span class="kw">const</span> email = <span class="str">"sawiss.butrak@gmail.com"</span>;</div>
+        <div class="contact-line"><span class="kw">const</span> phone = <span class="str">"065-686-6237"</span>;</div>
+        <div class="contact-line"><span class="kw">const</span> location = <span class="str">"31 หมู่ 6 ต.มะขามเตี้ย อ.เมืองสุราษฎร์ธานี จ.สุราษฎร์ธานี 84000"</span>;</div>
+        <div class="contact-links">
+          <a href="mailto:sawiss.butrak@gmail.com">✉️ Email</a>
+          <a href="tel:0656866237">📞 065-686-6237</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<footer>© 2024 สวิส บุตรรักษ์</footer>
+
+<script>
+  // ---- typing effect ----
+  const phrases = [
+    'console.log("สร้างสรรค์ผลงานด้วยโค้ด");',
+    'const passion = "เขียนโปรแกรมที่แก้ปัญหาจริง";',
+    'function buildFuture() { return "ด้วยใจรัก"; }'
+  ];
+  const typedEl = document.getElementById('typedText');
+  let pIndex = 0, cIndex = 0, deleting = false;
+
+  function highlight(text){
+    return text
+      .replace(/\b(const|function|return)\b/g, '<span class="kw">$1</span>')
+      .replace(/(".*?")/g, '<span class="str">$1</span>')
+      .replace(/\b(console\.log|buildFuture)\b/g, '<span class="fn">$1</span>');
+  }
+
+  function typeLoop(){
+    const full = phrases[pIndex];
+    if(!deleting){
+      cIndex++;
+      typedEl.innerHTML = highlight(full.slice(0, cIndex));
+      if(cIndex === full.length){ deleting = true; setTimeout(typeLoop, 1800); return; }
+    } else {
+      cIndex--;
+      typedEl.innerHTML = highlight(full.slice(0, cIndex));
+      if(cIndex === 0){ deleting = false; pIndex = (pIndex+1) % phrases.length; }
+    }
+    setTimeout(typeLoop, deleting ? 28 : 42);
+  }
+  typeLoop();
+
+  // ---- tab nav + scrollspy ----
+  const tabs = document.querySelectorAll('.tab');
+  const sections = document.querySelectorAll('section[id]');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', e=>{
+      e.preventDefault();
+      document.getElementById(tab.dataset.target).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  const spy = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        tabs.forEach(t=>t.classList.toggle('active', t.dataset.target === entry.target.id));
+      }
+    });
+  }, {rootMargin:'-40% 0px -50% 0px'});
+  sections.forEach(s=>spy.observe(s));
+
+  // ---- reveal on scroll ----
+  const revealObs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){ entry.target.classList.add('in'); revealObs.unobserve(entry.target); }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('[data-reveal]').forEach(el=>revealObs.observe(el));
+
+  // ---- skill bars animate when visible ----
+  const skillObs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.querySelectorAll('.bar i').forEach(bar=>{
+          bar.style.width = bar.style.width;
+        });
+        skillObs.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.2});
+  const skillsGrid = document.getElementById('skillsGrid');
+  if(skillsGrid) skillObs.observe(skillsGrid);
+
+  // ---- gutter line numbers ----
+  const gutter = document.getElementById('gutter');
+  const contentHeight = document.querySelector('.content').scrollHeight;
+  const lineHeight = 28;
+  const lineCount = Math.ceil(contentHeight / lineHeight);
+  let gutterHTML = '';
+  for(let i=1;i<=lineCount;i++){ gutterHTML += `<div>${i}</div>`; }
+  gutter.innerHTML = gutterHTML;
+  gutter.style.setProperty('--lh', lineHeight+'px');
+</script>
+
+</body>
+</html>
